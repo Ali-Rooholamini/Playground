@@ -7,8 +7,13 @@ import { resolve } from 'node:path'
 const ajv = new Ajv({ strict: true, ownProperties: true })
 addFormats(ajv)
 const root = resolve(import.meta.dirname, '../..')
-for (const name of ['common', 'defaults', 'course', 'roadmap', 'progress', 'catalog', 'plan', 'decision']) {
+for (const name of ['common', 'defaults', 'course', 'roadmap', 'progress', 'catalog', 'plan', 'decision',
+  'checkpoint', 'event', 'state', 'last-session', 'activity', 'reading-progress', 'assessment', 'review-queue']) {
   ajv.addSchema(JSON.parse(readText(root, 'schemas/' + name + '.v1.json')))
+}
+
+export function validateId(id) {
+  if (!ajv.getSchema('common.v1.json#/definitions/id')(id)) throw Error('شناسهٔ دوره نامعتبر است.')
 }
 
 export function validateData(name, data, path = name) {

@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "reading-progress.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "resources"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "resources": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.v1.json#/definitions/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "lesson_id", "seen", "cursor", "last_confirmed"],
+        "properties": {
+          "event_id": { "$ref": "common.v1.json#/definitions/id" },
+          "lesson_id": { "$ref": "common.v1.json#/definitions/id" },
+          "seen": { "$ref": "common.v1.json#/definitions/text" },
+          "cursor": { "$ref": "activity.v1.json#/definitions/cursor" },
+          "last_confirmed": {
+            "anyOf": [
+              { "$ref": "activity.v1.json#/definitions/cursor" },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

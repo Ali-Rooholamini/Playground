@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "state.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "revision", "session_id", "lesson_id", "stage", "mode", "paused", "return_to", "exercise_id", "attempt_id", "answer_path", "reviewed_at", "resource_cursor", "pending_question", "next_action", "relevant_paths", "awaiting_confirmation", "updated_at"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "event_id": { "$ref": "common.v1.json#/definitions/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "session_id": { "$ref": "common.v1.json#/definitions/id" },
+    "lesson_id": { "$ref": "common.v1.json#/definitions/id" },
+    "stage": { "enum": ["ready", "teaching", "awaiting-answer", "awaiting-review", "feedback", "awaiting-confirmation", "activity"] },
+    "mode": { "enum": ["lesson", "deep-dive", "exercise", "quick-practice", "review", "project", "interview", "mock", "assessment", "discussion", "resource"] },
+    "paused": { "type": "boolean" },
+    "return_to": { "anyOf": [{ "$ref": "#" }, { "type": "null" }] },
+    "exercise_id": { "anyOf": [{ "$ref": "common.v1.json#/definitions/id" }, { "type": "null" }] },
+    "attempt_id": { "anyOf": [{ "$ref": "common.v1.json#/definitions/id" }, { "type": "null" }] },
+    "answer_path": { "$ref": "#/definitions/optionalText" },
+    "reviewed_at": { "type": ["string", "null"], "format": "date-time" },
+    "resource_cursor": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["resource_id", "position"],
+      "properties": {
+        "resource_id": { "$ref": "common.v1.json#/definitions/id" },
+        "position": { "$ref": "common.v1.json#/definitions/text" }
+      }
+    },
+    "pending_question": { "$ref": "#/definitions/optionalText" },
+    "next_action": { "$ref": "common.v1.json#/definitions/text" },
+    "relevant_paths": { "$ref": "common.v1.json#/definitions/texts" },
+    "awaiting_confirmation": { "type": "boolean" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "definitions": {
+    "optionalText": { "anyOf": [{ "$ref": "common.v1.json#/definitions/text" }, { "type": "null" }] }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "activity.v1.json",
+  "oneOf": [
+    { "$ref": "assessment.v1.json#/definitions/exercise" },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title", "depth", "body", "question"],
+      "properties": {
+        "kind": { "const": "section" },
+        "title": { "$ref": "common.v1.json#/definitions/text" },
+        "depth": { "$ref": "common.v1.json#/definitions/depth" },
+        "body": { "$ref": "#/definitions/body" },
+        "question": { "$ref": "common.v1.json#/definitions/text" },
+        "deep": {
+          "const": true
+        },
+        "reference": { "$ref": "common.v1.json#/definitions/text" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "body", "review"],
+      "properties": {
+        "kind": { "const": "summary" },
+        "body": { "$ref": "#/definitions/body" },
+        "review": { "$ref": "common.v1.json#/definitions/text" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "level", "body"],
+      "properties": {
+        "kind": { "const": "hint" },
+        "level": {
+          "enum": ["H1", "H2", "H3", "H4", "H5"]
+        },
+        "body": { "$ref": "#/definitions/body" },
+        "requested": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "minutes", "question", "criteria"],
+      "properties": {
+        "kind": { "const": "quick" },
+        "answer_file": { "$ref": "common.v1.json#/definitions/text" },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "question": { "$ref": "common.v1.json#/definitions/text" },
+        "criteria": { "$ref": "common.v1.json#/definitions/text" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "resource_id", "cursor", "access", "seen", "confirmed", "interpretation"],
+      "properties": {
+        "kind": { "const": "study" },
+        "resource_id": { "$ref": "common.v1.json#/definitions/id" },
+        "cursor": { "$ref": "#/definitions/cursor" },
+        "access": {
+          "enum": ["local", "provided", "online"]
+        },
+        "seen": { "$ref": "common.v1.json#/definitions/text" },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "interpretation": { "$ref": "#/definitions/body" },
+        "file": { "$ref": "common.v1.json#/definitions/text" },
+        "update": { "$ref": "#/definitions/body" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "goal", "criteria", "mode"],
+      "properties": {
+        "kind": { "const": "project" },
+        "goal": { "$ref": "common.v1.json#/definitions/text" },
+        "criteria": { "$ref": "common.v1.json#/definitions/text" },
+        "mode": { "$ref": "defaults.v1.json#/properties/project/properties/mode" },
+        "learner": { "$ref": "common.v1.json#/definitions/text" },
+        "teacher": { "$ref": "common.v1.json#/definitions/text" },
+        "requested": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "project_id", "outcome", "finding"],
+      "properties": {
+        "kind": { "const": "project-result" },
+        "project_id": { "$ref": "common.v1.json#/definitions/id" },
+        "outcome": {
+          "enum": ["met", "unmet", "unverified"]
+        },
+        "finding": { "$ref": "#/definitions/body" },
+        "evidence": { "$ref": "common.v1.json#/definitions/text" }
+      }
+    }
+  ],
+  "definitions": {
+    "body": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "cursor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "chapter", "printed_page", "pdf_page"],
+          "properties": {
+            "kind": { "const": "book" },
+            "chapter": { "$ref": "common.v1.json#/definitions/text" },
+            "printed_page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pdf_page": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "section", "seconds"],
+          "properties": {
+            "kind": { "const": "video" },
+            "section": { "$ref": "common.v1.json#/definitions/text" },
+            "seconds": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "url", "version", "section"],
+          "properties": {
+            "kind": { "const": "documentation" },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            "version": { "$ref": "common.v1.json#/definitions/text" },
+            "section": { "$ref": "common.v1.json#/definitions/text" }
+          }
+        }
+      ]
+    }
+  }
+}

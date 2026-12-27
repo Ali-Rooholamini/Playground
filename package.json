@@ -10,6 +10,8 @@
     "course:approve": "node scripts/create-course.mjs approve",
     "course:reject": "node scripts/create-course.mjs reject",
     "course:create": "node scripts/create-course.mjs create",
+    "checkpoint": "node scripts/session.mjs checkpoint",
+    "resume": "node scripts/session.mjs resume",
     "validate": "node scripts/data.mjs validate",
     "dashboard": "node scripts/data.mjs dashboard",
     "check": "npm run validate && npm test",

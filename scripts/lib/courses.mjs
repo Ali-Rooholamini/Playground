@@ -46,7 +46,7 @@ export function checkRoadmap(roadmap, path) {
   return byId
 }
 
-export function readCourse(root, course, base = 'courses/' + course.id) {
+export function readStructure(root, course, base = 'courses/' + course.id) {
   const creation = readData(root, base + '/creation.yaml', 'decision', true)
   if (creation && (creation.id !== course.id || creation.status !== 'approved')) {
     throw Error(base + ' — تأیید نصب این دوره معتبر نیست.')
@@ -58,8 +58,13 @@ export function readCourse(root, course, base = 'courses/' + course.id) {
     if (resource.path) checkFile(root, base, resource.path)
   }
 
+  return { base, course, roadmap, lessons: [...byId.values()] }
+}
+
+export function checkProgress(root, structure, progress) {
+  const { base } = structure
+  const byId = indexById(structure.lessons, base)
   const context = base + '/context/progress.yaml'
-  const progress = readData(root, context, 'progress', true)?.lessons ?? {}
   for (const [id, entry] of Object.entries(progress)) {
     const lesson = referenced(byId, id, context)
     for (const objective of entry.objectives_met) {
@@ -67,7 +72,13 @@ export function readCourse(root, course, base = 'courses/' + course.id) {
     }
     for (const file of entry.evidence) checkFile(root, base, file)
   }
-  return { base, course, roadmap, lessons: [...byId.values()], progress }
+}
+
+export function readCourse(root, course, base = 'courses/' + course.id) {
+  const structure = readStructure(root, course, base)
+  const progress = readData(root, base + '/context/progress.yaml', 'progress', true)?.lessons ?? {}
+  checkProgress(root, structure, progress)
+  return { ...structure, progress }
 }
 
 export function checkCourseLinks(courses) {

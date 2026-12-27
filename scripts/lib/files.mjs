@@ -14,7 +14,7 @@ export function segments(relative) {
 }
 
 // root is the trusted workspace. Inspect each component before traversing it.
-function inspect(root, relative, directory = false) {
+export function inspect(root, relative, directory = false) {
   const parts = segments(relative)
   let path = root
   for (const [index, part] of parts.entries()) {
@@ -74,12 +74,12 @@ export function writeAtomic(root, relative, text) {
   }
 }
 
-export function withDashboardLock(root, action) {
-  const path = destination(root, '.playground/dashboard.lock')
+export function withLock(root, name, action) {
+  const path = destination(root, '.playground/' + name + '.lock')
   try {
     writeFileSync(path, String(process.pid), { flag: 'wx' })
   } catch (error) {
-    if (error.code === 'EEXIST') throw Error('قفل dashboard فعال است. پس از پایان اجرای قبلی دوباره امتحان کنید.')
+    if (error.code === 'EEXIST') throw Error('قفل ' + name + ' فعال است. پس از پایان اجرای قبلی دوباره امتحان کنید.')
     throw error
   }
   try {
@@ -87,4 +87,8 @@ export function withDashboardLock(root, action) {
   } finally {
     unlinkSync(path)
   }
+}
+
+export function withDashboardLock(root, action) {
+  return withLock(root, 'dashboard', action)
 }

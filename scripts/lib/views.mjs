@@ -1,6 +1,7 @@
 import { parseData, serializeData } from './contracts.mjs'
 import { readCourses } from './courses.mjs'
 import { readText, writeAtomic, withDashboardLock } from './files.mjs'
+import { validateSessions } from './session.mjs'
 
 // Escape punctuation in data before placing it in Markdown links and table cells.
 export function label(text) {
@@ -78,6 +79,7 @@ export function courseViews(item, readme) {
 
 function plan(root, check) {
   const courses = readCourses(root)
+  if (check) validateSessions(root, courses)
   const changes = []
   function compare(path, expected, actual = readText(root, path, true)) {
     if (actual?.replaceAll('\r\n', '\n') !== expected.replaceAll('\r\n', '\n')) {

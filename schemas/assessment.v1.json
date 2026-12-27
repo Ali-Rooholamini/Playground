@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "assessment.v1.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["attempt_id", "reviewer", "tests", "criteria", "unchecked", "next_test"],
+    "properties": {
+      "attempt_id": { "$ref": "common.v1.json#/definitions/id" },
+      "reviewer": { "enum": ["exercise-reviewer", "knowledge-evaluator", "teacher"] },
+      "tests": { "$ref": "common.v1.json#/definitions/text" },
+      "criteria": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "$ref": "#/definitions/finding" }
+      },
+      "unchecked": { "$ref": "common.v1.json#/definitions/texts" },
+      "next_test": { "$ref": "common.v1.json#/definitions/text" },
+      "defense": { "$ref": "common.v1.json#/definitions/text" },
+      "transfer": { "$ref": "common.v1.json#/definitions/text" }
+    }
+  },
+  "definitions": {
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "mode", "question", "expected", "constraints", "rubric"],
+      "properties": {
+        "kind": { "const": "exercise" },
+        "mode": { "enum": ["exercise", "review", "assessment", "interview", "mock"] },
+        "lesson_id": { "$ref": "common.v1.json#/definitions/id" },
+        "question": { "$ref": "common.v1.json#/definitions/text" },
+        "expected": { "$ref": "common.v1.json#/definitions/text" },
+        "constraints": { "$ref": "common.v1.json#/definitions/text" },
+        "answer_file": { "$ref": "common.v1.json#/definitions/text" },
+        "rubric": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "objective", "criterion"],
+            "properties": {
+              "id": { "$ref": "common.v1.json#/definitions/id" },
+              "objective": { "$ref": "common.v1.json#/definitions/text" },
+              "criterion": { "$ref": "common.v1.json#/definitions/text" }
+            }
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "outcome", "reference", "finding", "priority", "hint", "confidence"],
+      "properties": {
+        "id": { "$ref": "common.v1.json#/definitions/id" },
+        "outcome": { "enum": ["met", "partial", "unmet", "unverified"] },
+        "reference": { "$ref": "common.v1.json#/definitions/text" },
+        "finding": { "$ref": "common.v1.json#/definitions/text" },
+        "priority": { "enum": ["high", "medium", "low"] },
+        "hint": { "$ref": "common.v1.json#/definitions/text" },
+        "confidence": { "enum": ["high", "medium", "low"] }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "enum": ["completed", "paused", "skipped"] },
+        "reason": { "$ref": "common.v1.json#/definitions/text" }
+      }
+    }
+  }
+}

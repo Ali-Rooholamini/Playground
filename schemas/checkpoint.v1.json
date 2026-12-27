@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "checkpoint.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "course_id", "session_id", "expected_revision", "action", "result"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "event_id": { "$ref": "common.v1.json#/definitions/id" },
+    "course_id": { "$ref": "common.v1.json#/definitions/id" },
+    "session_id": { "$ref": "common.v1.json#/definitions/id" },
+    "expected_revision": { "type": "integer", "minimum": 0 },
+    "action": { "enum": ["start", "resume", "pause", "switch", "checkpoint", "answer", "review", "enter", "return", "next-lesson", "finish-lesson"] },
+    "result": { "$ref": "common.v1.json#/definitions/text" },
+    "confirmed": { "const": true },
+    "reports": { "$ref": "assessment.v1.json" },
+    "decision": { "$ref": "assessment.v1.json#/definitions/decision" },
+    "actual_minutes": { "type": "integer", "minimum": 1 },
+    "activity": { "$ref": "activity.v1.json" },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "lesson_id": { "$ref": "common.v1.json#/definitions/id" },
+        "stage": { "$ref": "state.v1.json#/properties/stage" },
+        "mode": { "$ref": "state.v1.json#/properties/mode" },
+        "exercise_id": { "$ref": "state.v1.json#/properties/exercise_id" },
+        "answer_path": { "$ref": "state.v1.json#/properties/answer_path" },
+        "resource_cursor": { "$ref": "state.v1.json#/properties/resource_cursor" },
+        "pending_question": { "$ref": "state.v1.json#/properties/pending_question" },
+        "next_action": { "$ref": "state.v1.json#/properties/next_action" },
+        "relevant_paths": { "$ref": "state.v1.json#/properties/relevant_paths" },
+        "awaiting_confirmation": { "type": "boolean" }
+      }
+    }
+  }
+}
