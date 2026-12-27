@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "decision.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "revision", "fingerprint", "status", "updated_at"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "$ref": "common.v1.json#/definitions/id" },
+    "revision": { "type": "string", "format": "uuid" },
+    "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "enum": ["pending", "approved", "rejected"] },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

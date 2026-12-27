@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "progress.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "lessons"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "lessons": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.v1.json#/definitions/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "mastery", "objectives_met", "evidence", "attempts", "max_hint", "last_studied", "next_review", "review_reason", "actual_minutes"],
+        "properties": {
+          "status": { "enum": ["not-started", "in-progress", "practicing", "completed", "paused", "skipped"] },
+          "mastery": { "$ref": "common.v1.json#/definitions/mastery" },
+          "objectives_met": { "$ref": "common.v1.json#/definitions/texts" },
+          "evidence": { "$ref": "common.v1.json#/definitions/texts" },
+          "attempts": { "type": "integer", "minimum": 0 },
+          "max_hint": { "enum": ["H0", "H1", "H2", "H3", "H4", "H5", null] },
+          "last_studied": { "type": ["string", "null"], "format": "date-time" },
+          "next_review": { "type": ["string", "null"], "format": "date" },
+          "review_reason": { "anyOf": [{ "$ref": "common.v1.json#/definitions/text" }, { "type": "null" }] },
+          "actual_minutes": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    }
+  }
+}

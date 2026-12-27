@@ -1,0 +1,11 @@
+schema_version: 1
+language: fa
+teaching:
+  depth: L3
+assessment:
+  methods:
+    - تمرین عملی
+    - پرسش مفهومی
+project:
+  mode: learner-driven
+resource_strategy: teacher

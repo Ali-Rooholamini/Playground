@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "plan.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scope", "initial_level", "time_budget", "constraints", "course", "roadmap"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "scope": { "$ref": "common.v1.json#/definitions/text" },
+    "initial_level": { "$ref": "common.v1.json#/definitions/text" },
+    "time_budget": { "$ref": "common.v1.json#/definitions/text" },
+    "constraints": { "$ref": "common.v1.json#/definitions/texts" },
+    "course": { "$ref": "course.v1.json" },
+    "roadmap": { "$ref": "roadmap.v1.json" }
+  }
+}

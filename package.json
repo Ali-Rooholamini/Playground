@@ -1,0 +1,23 @@
+{
+  "name": "playground",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "target": "node scripts/target.mjs",
+    "course:draft": "node scripts/create-course.mjs draft",
+    "course:approve": "node scripts/create-course.mjs approve",
+    "course:reject": "node scripts/create-course.mjs reject",
+    "course:create": "node scripts/create-course.mjs create",
+    "validate": "node scripts/data.mjs validate",
+    "dashboard": "node scripts/data.mjs dashboard",
+    "check": "npm run validate && npm test",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}

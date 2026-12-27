@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "catalog.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "courses"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "courses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "category", "tags", "type", "status", "priority", "language"],
+        "properties": {
+          "id": { "$ref": "common.v1.json#/definitions/id" },
+          "title": { "$ref": "common.v1.json#/definitions/text" },
+          "category": { "$ref": "common.v1.json#/definitions/text" },
+          "tags": { "$ref": "common.v1.json#/definitions/texts" },
+          "type": { "$ref": "common.v1.json#/definitions/kind" },
+          "status": { "$ref": "common.v1.json#/definitions/status" },
+          "priority": { "type": "integer", "minimum": 1 },
+          "language": { "$ref": "common.v1.json#/definitions/text" }
+        }
+      }
+    }
+  }
+}

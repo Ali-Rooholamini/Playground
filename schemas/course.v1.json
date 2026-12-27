@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "course.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "category", "tags", "type", "status", "priority", "goals", "prerequisites", "related_courses"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "$ref": "common.v1.json#/definitions/id" },
+    "title": { "$ref": "common.v1.json#/definitions/text" },
+    "category": { "$ref": "common.v1.json#/definitions/text" },
+    "tags": { "$ref": "common.v1.json#/definitions/texts" },
+    "type": { "$ref": "common.v1.json#/definitions/kind" },
+    "status": { "$ref": "common.v1.json#/definitions/status" },
+    "priority": { "type": "integer", "minimum": 1 },
+    "goals": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.v1.json#/definitions/text" } },
+    "prerequisites": { "$ref": "common.v1.json#/definitions/ids" },
+    "related_courses": { "$ref": "common.v1.json#/definitions/ids" },
+    "language": { "$ref": "defaults.v1.json#/properties/language" },
+    "teaching": { "$ref": "defaults.v1.json#/properties/teaching" },
+    "assessment": { "$ref": "defaults.v1.json#/properties/assessment" },
+    "project": { "$ref": "defaults.v1.json#/properties/project" },
+    "resource_strategy": { "$ref": "defaults.v1.json#/properties/resource_strategy" }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "common.v1.json",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?!(?:con|prn|aux|nul|com[0-9]|lpt[0-9]|constructor|prototype)$)[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/id" } },
+    "text": { "type": "string", "pattern": "^[^\\r\\n\\t]*\\S[^\\r\\n\\t]*$" },
+    "texts": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+    "depth": { "enum": ["L1", "L2", "L3", "L4", "L5"] },
+    "status": { "enum": ["active", "paused", "completed", "archived"] },
+    "mastery": { "enum": ["unknown", "introduced", "assisted", "independent", "proficient", "mastered"] },
+    "kind": { "enum": ["concept", "project", "book", "documentation", "video", "scenario", "practice", "research", "interview", "hybrid"] }
+  }
+}
