@@ -2,7 +2,9 @@
 
 محیط شخصی یادگیری علی
 
-[راهنمای شروع](docs/start-here.md) · [وضعیت ساخت](docs/build-status.md)
+[راهنمای شروع](docs/start-here.md) · [اولین دوره](docs/start-here.md#اولین-دوره) · [رفع اشکال](docs/troubleshooting.md) · [وضعیت ساخت](docs/build-status.md)
+
+[جریان کار](docs/workflows.md) · [معماری](docs/architecture.md) · [توسعه](docs/development.md) · [ارزیابی مسیریابی](docs/routing-evals.md)
 
 ## دوره‌ها
 

@@ -5,6 +5,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "doctor": "node scripts/doctor.mjs",
     "target": "node scripts/target.mjs",
     "course:change": "node scripts/manage.mjs course",
     "memory": "node scripts/manage.mjs memory",
