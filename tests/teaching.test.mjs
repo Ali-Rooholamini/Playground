@@ -18,7 +18,7 @@ const section = {
 }
 const quick = { kind: 'quick', minutes: 10, question: 'یک مثال نقض بده.', criteria: 'اختلاف دو ترتیب را توضیح بده.' }
 
-test('CLI teaches one lesson in two sessions, preserves manual text and opens the next lesson only on confirmation', t => {
+test('CLI spans two sessions and teaches two lessons in the second only after confirmation', t => {
   const { root, read, act, send, get, put, progress } = fixture(t, 'project', true)
   const notes = 'یادداشت من\r\n<!-- teacher:start -->\r\n'
   put(folder + 'notes.md', notes)
@@ -46,6 +46,12 @@ test('CLI teaches one lesson in two sessions, preserves manual text and opens th
   send('next-lesson', { change, confirmed: true })
   assert.equal(read().state.lesson_id, 'two')
   assert.match(get(next), /توضیح دلیل/)
+  const first = get(lesson)
+  act({ ...section, title: 'ترتیب نزولی', body: 'جای دو ورودی مقایسه‌گر را عوض کن.', question: 'بزرگ‌ترین عضو کجاست؟' })
+  assert.equal(read().state.session_id, 'tomorrow')
+  assert.match(get(next), /ترتیب نزولی[\s\S]*tomorrow[\s\S]*بزرگ‌ترین عضو/)
+  assert.equal(get(lesson), first)
+  assert.equal(get(folder + 'notes.md'), notes)
   dashboard(root)
   assert.deepEqual(dashboard(root), [])
   validate(root)

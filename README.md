@@ -1,6 +1,6 @@
 # Playground
 
-محیط شخصی یادگیری علی
+محیط شخصی یادگیری علی · [نسخهٔ ۱٫۰٫۰](docs/features/10-delivery.md)
 
 [راهنمای شروع](docs/start-here.md) · [اولین دوره](docs/start-here.md#اولین-دوره) · [رفع اشکال](docs/troubleshooting.md) · [وضعیت ساخت](docs/build-status.md)
 

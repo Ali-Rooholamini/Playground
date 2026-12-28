@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { renameSync } from 'node:fs'
+import { cpSync, renameSync } from 'node:fs'
 import { learningFixture } from './course-fixture.mjs'
 import { sync } from '../scripts/lib/sync.mjs'
 import { loadLog, saveLog } from '../scripts/lib/learning-log.mjs'
@@ -18,14 +18,16 @@ function setup(t) {
   const git = (...args) => run(root, ...args)
   put('.gitignore', '.playground/\n**/resources/local/\n')
   git('init', '--bare', '-b', 'main', bare)
-  git('init', '-b', 'main')
+  const seed = join(tmp, 'seed')
+  renameSync(root, seed)
+  run(tmp, 'clone', bare, root)
+  cpSync(seed, root, { recursive: true })
   for (const [key, value] of Object.entries({
     'user.name': 'Tester', 'user.email': 'tester@example.invalid', 'core.autocrlf': 'false',
     'commit.gpgSign': 'false', 'core.hooksPath': join(tmp, 'disabled')
   })) git('config', key, value)
   git('add', '--', '.gitignore', 'README.md', 'courses', 'learning', 'templates')
   git('commit', '-qm', 'base')
-  git('remote', 'add', 'origin', bare)
   git('push', '-u', 'origin', 'main')
   git('clone', bare, peer)
   put('notes.txt', 'یادداشت')
@@ -67,7 +69,10 @@ test('preview, bare remote, lost acknowledgment, unrelated index and no empty re
   assert.equal(get('notes.txt'), 'ویرایش بعدی')
   run(peer, 'pull', '--ff-only')
   assert.equal(run(peer, 'rev-parse', 'HEAD'), sent.sha)
-  assert.deepEqual(run(peer, 'diff', '--name-only', 'HEAD^', 'HEAD').split('\n').sort(), preview.files)
+  const received = run(peer, 'diff', '--name-only', 'HEAD^', 'HEAD').split('\n').sort()
+  assert.deepEqual(received, preview.files)
+  assert.ok(received.every(file => file === 'learning/last-session.yaml' || file.startsWith('courses/learn/')))
+  validate(peer)
   const log = loadLog(root, options.session)
   delete log.sha
   delete log.confirmed
