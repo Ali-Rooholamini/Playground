@@ -24,11 +24,11 @@ function readEvent(root, base, name) {
   return event
 }
 
-export function replay(root, id) {
+export function replay(root, id, candidate) {
   const base = 'courses/' + id
   const course = readData(root, base + '/course.yaml', 'course')
   if (course.id !== id) throw Error('نام پوشه و شناسهٔ دوره باید یکسان باشند.')
-  const item = readStructure(root, course)
+  const item = candidate ?? readStructure(root, course)
   const record = { item, events: new Map() }
   const names = eventNames(root, base)
   if (!names.length) {

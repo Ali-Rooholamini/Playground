@@ -6,8 +6,9 @@ import { checkAssessmentAction, recordAssessment } from './assessment.mjs'
 export function location(item, state) {
   const { lesson_id, exercise_id } = state
   const module = item.roadmap.modules.find(m => m.lessons.some(lesson => lesson.id === lesson_id))
-  if (!module) throw Error('شناسهٔ درس در نقشهٔ راه نیست. ' + lesson_id)
-  const folder = 'modules/' + module.id + '/lessons/' + lesson_id
+  const storage = item.history.find(lesson => lesson.id === lesson_id)?.storage_module ?? module?.id
+  if (!storage) throw Error('شناسهٔ درس در نقشهٔ راه نیست. ' + lesson_id)
+  const folder = 'modules/' + storage + '/lessons/' + lesson_id
   return {
     lesson: folder + '/lesson.md',
     exercise: exercise_id ? folder + '/exercises/' + exercise_id : null
@@ -38,7 +39,7 @@ export function initialPosition(lesson_id) {
 }
 
 function checkPosition(item, state) {
-  const lesson = item.lessons.find(entry => entry.id === state.lesson_id)
+  const lesson = item.history.find(entry => entry.id === state.lesson_id)
   if (!lesson) throw Error('شناسهٔ درس در نقشهٔ راه نیست. ' + state.lesson_id)
   if (state.resource_cursor && !lesson.resources.includes(state.resource_cursor.resource_id)) {
     throw Error('نشانگر باید به منبع همین درس اشاره کند.')
@@ -58,12 +59,12 @@ function transition(item, previous, event) {
   const { checkpoint, updated_at } = event
   const { action, change = {}, confirmed, session_id, event_id } = checkpoint
   if ((!previous) !== (action === 'start')) throw Error('فقط اولین ثبت دوره باید start باشد.')
-  if (previous?.paused && action !== 'resume') throw Error('ابتدا جلسهٔ متوقف را با resume فعال کنید.')
+  if (previous?.paused && !['resume', 'end'].includes(action)) throw Error('ابتدا جلسهٔ متوقف را با resume فعال کنید.')
   if (previous && action !== 'resume' && previous.session_id !== session_id) {
     throw Error('تغییر شناسهٔ جلسه فقط با resume ممکن است.')
   }
   if (['next-lesson', 'finish-lesson'].includes(action) !== Boolean(confirmed)) throw Error('پایان یا عبور به درس بعد به تأیید صریح نیاز دارد.')
-  if (['pause', 'switch', 'return', 'resume', 'review', 'finish-lesson'].includes(action) && checkpoint.change) {
+  if (['pause', 'switch', 'end', 'return', 'resume', 'review', 'finish-lesson'].includes(action) && checkpoint.change) {
     throw Error('این اقدام نباید موقعیت درس را تغییر دهد.')
   }
   if (change.lesson_id && !['start', 'next-lesson'].includes(action) && checkpoint.activity?.kind !== 'exercise') {
@@ -105,7 +106,9 @@ function transition(item, previous, event) {
       position = { ...previous, stage: 'feedback', reviewed_at: updated_at, next_action: 'بازخورد را مرور کن.' }
       break
     case 'checkpoint':
-      if (previous.awaiting_confirmation) throw Error('تأیید معلق را با تغییر معمولی حذف نکنید.')
+      if (previous.awaiting_confirmation && !checkpoint.side_topic && !checkpoint.reference) {
+        throw Error('تأیید معلق را با تغییر معمولی حذف نکنید.')
+      }
       if (('exercise_id' in change && change.exercise_id !== previous.exercise_id) ||
           ('answer_path' in change && change.answer_path !== previous.answer_path)) {
         position = { ...previous, answer_path: null, attempt_id: null, reviewed_at: null }
@@ -114,7 +117,7 @@ function transition(item, previous, event) {
   }
   const state = {
     ...position, ...change, schema_version: 1, revision: checkpoint.expected_revision + 1,
-    event_id, session_id, updated_at, paused: ['pause', 'switch'].includes(action)
+    event_id, session_id, updated_at, paused: ['pause', 'switch', 'end'].includes(action)
   }
   validateData('state', state)
   checkPosition(item, state)
@@ -124,14 +127,39 @@ function transition(item, previous, event) {
 // Replaying a checkpoint never consults the current contents of a mutable answer.
 export function applyEvent(record, event) {
   const { item, events } = record
-  const { checkpoint, evidence, initial_progress, updated_at } = event
+  const { evidence, initial_progress, updated_at } = event
+  let { checkpoint } = event
   const { action, course_id, event_id, expected_revision } = checkpoint
   if (course_id !== item.course.id || expected_revision !== events.size || events.has(event_id) ||
       Boolean(initial_progress) !== (events.size === 0) || Boolean(evidence) !== (action === 'answer') ||
       (record.state && Date.parse(updated_at) < Date.parse(record.state.updated_at))) {
     throw Error('دوره، نسخه یا زنجیرهٔ رویداد نامعتبر است. ' + event_id)
   }
+  if (action === 'end' || action === 'resume') {
+    for (const prior of events.values()) {
+      if (prior.checkpoint.session_id === checkpoint.session_id && prior.checkpoint.action === 'end') {
+        throw Error('جلسه بسته شده است. برای ادامه شناسهٔ جلسهٔ تازه بدهید.')
+      }
+    }
+  }
   checkAssessmentAction(record, checkpoint)
+  const { side_topic, reference } = checkpoint
+  if (side_topic || reference) {
+    if (!record.state || checkpoint.activity || checkpoint.change || checkpoint.actual_minutes || checkpoint.decision ||
+        (side_topic && reference) || (reference && action !== 'checkpoint') ||
+        (side_topic && !['enter', 'checkpoint'].includes(action))) {
+      throw Error('ارجاع یا بحث جانبی را مستقل و پس از شروع ثبت کنید.')
+    }
+    const origin = record.state
+    const entries = record.annotations ??= []
+    entries.push({ event_id, origin, side_topic, reference, action, updated_at, result: checkpoint.result })
+    if (action === 'enter') {
+      checkpoint = { ...checkpoint, change: {
+        mode: 'discussion', stage: 'activity', pending_question: side_topic.topic,
+        next_action: 'بحث جانبی را پی بگیر و سپس به درس برگرد.'
+      } }
+    }
+  }
   const resolved = teachingTransition(record, checkpoint)
   if (['quick', 'exercise'].includes(checkpoint.activity?.kind)) {
     const { exercise } = location(item, { lesson_id: resolved.change.lesson_id ?? record.state.lesson_id, exercise_id: event_id })
@@ -144,10 +172,10 @@ export function applyEvent(record, event) {
     status: 'not-started', mastery: 'unknown', objectives_met: [], evidence: [], attempts: 0,
     max_hint: null, last_studied: null, next_review: null, review_reason: null, actual_minutes: null
   }
-  if (!['completed', 'skipped'].includes(progress.status)) {
+  if (!side_topic && !reference && !['completed', 'skipped'].includes(progress.status)) {
     progress.status = state.paused ? 'paused' : state.exercise_id ? 'practicing' : 'in-progress'
   }
-  progress.last_studied = updated_at
+  if (!side_topic && !reference) progress.last_studied = updated_at
   recordTeaching(record, checkpoint, state, progress)
   recordAssessment(record, event, state, progress)
   if (evidence) {

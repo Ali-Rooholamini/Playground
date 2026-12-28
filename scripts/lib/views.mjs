@@ -2,6 +2,7 @@ import { parseData, serializeData } from './contracts.mjs'
 import { readCourses } from './courses.mjs'
 import { readText, writeAtomic, withDashboardLock } from './files.mjs'
 import { validateSessions } from './session.mjs'
+import { validateMemory } from './memory.mjs'
 
 // Escape punctuation in data before placing it in Markdown links and table cells.
 export function label(text) {
@@ -61,6 +62,11 @@ function roadmapView({ course, roadmap }) {
       lines.push('')
     }
   }
+  if (roadmap.archive?.length) {
+    lines.push('## بایگانی', '')
+    for (const lesson of roadmap.archive) lines.push('- ' + lesson.id + ' — ' + label(lesson.title))
+    lines.push('')
+  }
   if (roadmap.resources.length) {
     lines.push('## منابع', '')
     for (const resource of roadmap.resources) lines.push('- ' + resource.id + ' — ' + label(resource.title))
@@ -117,6 +123,7 @@ function plan(root, check) {
 }
 
 export function validate(root) {
+  validateMemory(root)
   const changes = plan(root, true)
   if (changes.length) {
     throw Error('نماهای ناسازگار را با npm run dashboard بازسازی کنید. ' + changes.map(c => c.path).join('، '))
@@ -124,8 +131,12 @@ export function validate(root) {
 }
 
 // Both installation and ordinary dashboard updates hold the shared lock.
-export function writeViews(root) {
+export function writeViews(root, courseId) {
   const changes = plan(root, false)
+  if (courseId) {
+    const other = changes.find(({ path }) => path !== 'README.md' && !path.startsWith('courses/' + courseId + '/'))
+    if (other) throw Error('ابتدا نمای خارج از جلسه را بررسی کنید. ' + other.path)
+  }
   for (const { path, expected, actual } of changes) {
     if (readText(root, path, true) !== actual) throw Error(path + ' — فایل تغییر کرده است. دوباره اجرا کنید.')
     writeAtomic(root, path, expected)
@@ -133,6 +144,6 @@ export function writeViews(root) {
   return changes.map(c => c.path)
 }
 
-export function dashboard(root) {
-  return withDashboardLock(root, () => writeViews(root))
+export function dashboard(root, courseId) {
+  return withDashboardLock(root, () => writeViews(root, courseId))
 }

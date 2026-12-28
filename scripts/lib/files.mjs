@@ -3,6 +3,9 @@ import {
 } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { AsyncLocalStorage } from 'node:async_hooks'
+
+export const sessionWrites = new AsyncLocalStorage()
 
 export function segments(relative) {
   const parts = relative.split(/[\\/]/)
@@ -64,10 +67,12 @@ function destination(root, relative) {
 
 export function writeAtomic(root, relative, text) {
   const path = destination(root, relative)
+  const recordWrite = sessionWrites.getStore()?.(relative)
   const temp = join(dirname(path), '.' + randomUUID() + '.tmp')
   try {
     writeFileSync(temp, text, { flag: 'wx', mode: 0o600 })
     renameSync(temp, path)
+    recordWrite?.(text)
   } catch (error) {
     if (error.code !== 'EEXIST' && lstatSync(temp, { throwIfNoEntry: false })) unlinkSync(temp)
     throw error

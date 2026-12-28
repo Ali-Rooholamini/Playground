@@ -10,9 +10,28 @@
     "course_id": { "$ref": "common.v1.json#/definitions/id" },
     "session_id": { "$ref": "common.v1.json#/definitions/id" },
     "expected_revision": { "type": "integer", "minimum": 0 },
-    "action": { "enum": ["start", "resume", "pause", "switch", "checkpoint", "answer", "review", "enter", "return", "next-lesson", "finish-lesson"] },
+    "action": { "enum": ["start", "resume", "pause", "switch", "end", "checkpoint", "answer", "review", "enter", "return", "next-lesson", "finish-lesson"] },
     "result": { "$ref": "common.v1.json#/definitions/text" },
     "confirmed": { "const": true },
+    "side_topic": {
+      "type": "object", "additionalProperties": false,
+      "required": ["topic", "reason", "depth", "priority"],
+      "properties": {
+        "topic": { "$ref": "common.v1.json#/definitions/text" },
+        "reason": { "$ref": "common.v1.json#/definitions/text" },
+        "depth": { "$ref": "common.v1.json#/definitions/depth" },
+        "priority": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["course_id", "lesson_id", "event_id"],
+      "properties": {
+        "course_id": { "$ref": "common.v1.json#/definitions/id" },
+        "lesson_id": { "$ref": "common.v1.json#/definitions/id" },
+        "event_id": { "$ref": "common.v1.json#/definitions/id" }
+      }
+    },
     "reports": { "$ref": "assessment.v1.json" },
     "decision": { "$ref": "assessment.v1.json#/definitions/decision" },
     "actual_minutes": { "type": "integer", "minimum": 1 },

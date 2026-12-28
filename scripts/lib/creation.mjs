@@ -43,6 +43,9 @@ function checkPlan(root, { draft, plan }) {
   const others = readCourses(root).map(item => item.course)
   checkCourseLinks([...others, course])
   const lessons = [...checkRoadmap(roadmap, draft).values()]
+  if (roadmap.archive || roadmap.revision || lessons.some(l => l.storage_module)) {
+    throw Error('فرادادهٔ بازطراحی در طرح اولیه مجاز نیست.')
+  }
   if (lessons[0].prerequisites.length) throw Error('درس اول باید بدون پیش‌نیاز درسی آمادهٔ شروع باشد.')
   if (lessons.some(lesson => !lesson.exercise)) throw Error('برای هر درس تمرین پیشنهادی را در exercise بنویسید.')
   if (course.type === 'project' && !lessons.some(lesson => lesson.project_checkpoint)) {

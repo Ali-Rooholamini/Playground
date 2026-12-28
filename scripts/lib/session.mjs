@@ -9,6 +9,8 @@ import { applyEvent, checkAnswerPath, evidencePath, initialPosition, location } 
 import { checkAccess } from './teaching.mjs'
 import { teachingViews } from './teaching-views.mjs'
 import { suggestions } from './assessment.mjs'
+import { sessionReport, trackSession } from './learning-log.mjs'
+import { dashboard } from './views.mjs'
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 
@@ -28,6 +30,17 @@ function answerInfo(root, record, missing) {
 }
 
 function inspectRecord(root, record, checkAll = false) {
+  for (const { reference } of record.annotations ?? []) {
+    if (!reference) continue
+    if (reference.course_id === record.item.course.id) throw Error('ارجاع باید به دورهٔ دیگری باشد.')
+    const source = replay(root, reference.course_id)
+    const evidence = source.events.get(reference.event_id)?.evidence
+    if (!evidence ||
+        !evidence.path.includes('/lessons/' + reference.lesson_id + '/') ||
+        hash(readFileSync(requireFile(root, source.item.base + '/' + evidence.path))) !== evidence.sha256) {
+      throw Error('درس و نسخهٔ شاهد دورهٔ مرجع را بررسی کنید.')
+    }
+  }
   const { item, state, events } = record
   const position = state ?? initialPosition(item.lessons[0].id)
   const { lesson, exercise } = location(item, position)
@@ -97,6 +110,7 @@ function syncCourse(root, record, check = false) {
   syncView(root, base + 'progress.yaml', serializeData('progress', record.progress), check)
   syncView(root, base + 'state.yaml', serializeData('state', record.state), check)
   syncView(root, base + 'current.md', current(report), check)
+  if (record.latest.checkpoint.action === 'end') report.path = sessionReport(root, record, report, check)
   return report
 }
 
@@ -154,6 +168,11 @@ function recordEvent(root, record, input) {
   }
   if (expected_revision !== events.size) conflict(root, record, input)
   if (item.course.status === 'archived') throw Error('ثبت در دورهٔ بایگانی‌شده مجاز نیست.')
+  if (item.course.status !== 'active') throw Error('ابتدا وضعیت دوره را به active برگردانید.')
+  if (input.activity?.kind === 'exercise' && input.activity.lesson_id &&
+      !item.lessons.some(lesson => lesson.id === input.activity.lesson_id)) {
+    throw Error('برای تمرین یکی از درس‌های فعال را انتخاب کنید.')
+  }
   if (['start', 'next-lesson'].includes(action)) {
     const index = state ? item.lessons.findIndex(lesson => lesson.id === state.lesson_id) + 1 : 0
     if (!item.lessons[index] || change?.lesson_id !== item.lessons[index].id) {
@@ -208,17 +227,21 @@ function recordEvent(root, record, input) {
 
 export function checkpoint(root, input) {
   validateData('checkpoint', input)
-  return withLock(root, 'course-' + input.course_id, () => {
+  return withLock(root, 'course-' + input.course_id, () => trackSession(root, input, () => {
     const record = replay(root, input.course_id)
     const status = recordEvent(root, record, input)
     try {
       const report = syncCourse(root, record)
       syncLast(root)
+      if (input.action === 'end' && report.state.event_id === input.event_id) {
+        dashboard(root, input.course_id)
+        return { status, revision: report.revision, event_id: input.event_id, report: report.path }
+      }
       return { status, revision: report.revision, event_id: input.event_id }
     } catch (error) {
       throw Error('رویداد ثبت شده است. پس از رفع خطا resume را اجرا کنید. ' + (error.code ?? error.message))
     }
-  })
+  }))
 }
 
 export function checkpointFile(root, path) {

@@ -8,7 +8,8 @@ const ajv = new Ajv({ strict: true, ownProperties: true })
 addFormats(ajv)
 const root = resolve(import.meta.dirname, '../..')
 for (const name of ['common', 'defaults', 'course', 'roadmap', 'progress', 'catalog', 'plan', 'decision',
-  'checkpoint', 'event', 'state', 'last-session', 'activity', 'reading-progress', 'assessment', 'review-queue']) {
+  'checkpoint', 'event', 'state', 'last-session', 'activity', 'reading-progress', 'assessment', 'review-queue',
+  'memory']) {
   ajv.addSchema(JSON.parse(readText(root, 'schemas/' + name + '.v1.json')))
 }
 
@@ -17,7 +18,7 @@ export function validateId(id) {
 }
 
 export function validateData(name, data, path = name) {
-  const check = ajv.getSchema(name + '.v1.json')
+  const check = ajv.getSchema(name + '.v1.json') ?? ajv.getSchema('memory.v1.json#/definitions/' + name)
   if (!check(data)) {
     const error = check.errors[0]
     throw Error(path + ' — قرارداد نسخهٔ ۱ را بررسی کنید. ' + error.instancePath + ' ' + error.message)

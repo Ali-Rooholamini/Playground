@@ -47,7 +47,7 @@ export function exerciseTransition(record, input) {
   if (lesson_id !== state.lesson_id && (a.mode !== 'review' || state.return_to)) {
     throw Error('برای مرور درس دیگر از مبدأ اصلی شروع کنید.')
   }
-  const lesson = item.lessons.find(l => l.id === lesson_id)
+  const lesson = item.history.find(l => l.id === lesson_id)
   if (!lesson || a.rubric.some(c => !lesson.objectives.includes(c.objective))) {
     throw Error('هدف معیار باید متعلق به درس انتخابی باشد.')
   }
@@ -88,7 +88,7 @@ export function checkAssessmentAction(record, input) {
     throw Error('گزارش همهٔ معیارهای تمرین لازم است.')
   }
   if (state.mode === 'mock' && !state.reviewed_at &&
-      !['pause', 'switch', 'resume', 'return', 'review', 'answer'].includes(action) &&
+      !['pause', 'switch', 'end', 'resume', 'return', 'review', 'answer'].includes(action) &&
       !(activity?.kind === 'exercise' && activity.mode === 'mock')) {
     throw Error('تا پایان مصاحبهٔ آزمایشی فقط سؤال و پاسخ ثبت کنید.')
   }
@@ -157,7 +157,7 @@ function finishLesson(record, checkpoint) {
   const { lesson_id } = record.state
   const progress = record.progress.lessons[lesson_id]
   if (checkpoint.decision.status === 'completed') {
-    const lesson = record.item.lessons.find(l => l.id === lesson_id)
+    const lesson = record.item.history.find(l => l.id === lesson_id)
     const latest = record.reviews?.findLast(r => r.lesson_id === lesson_id && r.mode !== 'quick-practice')
     const summary = record.activities?.findLast(a => a.lesson_id === lesson_id && a.activity.kind === 'summary')
     if (!latest?.passed || !summary || !lesson.objectives.every(o => progress.objectives_met.includes(o)) ||

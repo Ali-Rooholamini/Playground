@@ -44,7 +44,7 @@ export function teachingTransition(record, input) {
   const { state, item } = record
   const { activity: a, event_id } = input
   if (!a) {
-    if (record.project && !['pause', 'switch', 'resume'].includes(input.action)) {
+    if (record.project && !['pause', 'switch', 'end', 'resume'].includes(input.action)) {
       throw Error('ابتدا نتیجهٔ مرحلهٔ باز پروژه را ثبت کنید.')
     }
     return input
@@ -55,7 +55,7 @@ export function teachingTransition(record, input) {
   if (record.project && !['project-result', 'hint'].includes(a.kind)) {
     throw Error('ابتدا نتیجهٔ مرحلهٔ باز پروژه را ثبت کنید.')
   }
-  const lesson = item.lessons.find(entry => entry.id === state.lesson_id)
+  const lesson = item.history.find(entry => entry.id === state.lesson_id)
   const move = (action, change) => ({ ...input, action, change })
   switch (a.kind) {
     case 'exercise':

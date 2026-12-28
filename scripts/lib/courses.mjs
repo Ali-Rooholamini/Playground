@@ -37,10 +37,11 @@ function checkFile(root, base, path) {
 export function checkRoadmap(roadmap, path) {
   indexById(roadmap.modules, path)
   const lessons = roadmap.modules.flatMap(module => module.lessons)
-  const byId = indexById(lessons, path)
+  checkPrerequisites(indexById(lessons, path), path)
+  const byId = indexById([...lessons, ...roadmap.archive ?? []], path)
   checkPrerequisites(byId, path)
   const resources = indexById(roadmap.resources, path)
-  for (const lesson of lessons) {
+  for (const lesson of byId.values()) {
     for (const id of lesson.resources) referenced(resources, id, path)
   }
   return byId
@@ -58,12 +59,13 @@ export function readStructure(root, course, base = 'courses/' + course.id) {
     if (resource.path) checkFile(root, base, resource.path)
   }
 
-  return { base, course, roadmap, lessons: [...byId.values()] }
+  const lessons = roadmap.modules.flatMap(module => module.lessons)
+  return { base, course, roadmap, lessons, history: [...byId.values()] }
 }
 
 export function checkProgress(root, structure, progress) {
   const { base } = structure
-  const byId = indexById(structure.lessons, base)
+  const byId = indexById(structure.history, base)
   const context = base + '/context/progress.yaml'
   for (const [id, entry] of Object.entries(progress)) {
     const lesson = referenced(byId, id, context)

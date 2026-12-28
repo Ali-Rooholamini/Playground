@@ -77,6 +77,19 @@ function documents(record) {
         break
     }
   }
+  for (const { event_id, origin, side_topic, reference, updated_at, action, result } of record.annotations ?? []) {
+    const source = [origin.lesson_id, origin.event_id, origin.stage, origin.pending_question, origin.next_action]
+      .filter(Boolean).join(' · ')
+    if (side_topic) {
+      const { topic, reason, depth, priority } = side_topic
+      append('context/backlog.md', '## ' + topic + ' · ' + event_id, 'مبدأ — ' + source,
+        depth + ' · اولویت ' + priority + ' · ' + (action === 'enter' ? 'ورود به بحث' : 'برای بعد'),
+        reason, result, updated_at)
+    } else {
+      append('context/decisions.md', '## ارجاع · ' + event_id, 'مبدأ — ' + source,
+        [reference.course_id, reference.lesson_id, reference.event_id].join(' · '), result, updated_at)
+    }
+  }
   assessmentDocuments(record, append)
   return files
 }
@@ -91,7 +104,7 @@ export function teachingViews(root, record, mode) {
   if (creating && inspect(root, base + location(item, state).exercise, true)) {
     throw Error('پوشهٔ تمرین از قبل وجود دارد. شناسهٔ تازه انتخاب کنید.')
   }
-  if (latest?.checkpoint.action === 'next-lesson') {
+  if (latest?.checkpoint.action === 'next-lesson' || (state && item.roadmap.revision)) {
     const { lesson } = location(item, state)
     if (!files.has(lesson)) files.set(lesson, [])
   }
@@ -99,7 +112,7 @@ export function teachingViews(root, record, mode) {
     const actual = readText(root, base + path, true)
     let original = actual ?? ''
     if (path.endsWith('/lesson.md') && actual === undefined) {
-      const current = item.lessons.find(entry => path.endsWith('/lessons/' + entry.id + '/lesson.md'))
+      const current = item.history.find(entry => path.endsWith('/lessons/' + entry.id + '/lesson.md'))
       original = '# ' + current.title + '\n\n## هدف قابل سنجش\n\n' + current.objectives.map(o => '- ' + o).join('\n') + '\n'
     }
     const expected = sections.length ? teacherBlock(path, original, sections) : original
