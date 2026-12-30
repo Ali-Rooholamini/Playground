@@ -1,0 +1,305 @@
+schema_version: 1
+modules:
+  - id: foundations
+    title: هفتهٔ 1 — مبانی و ریسک محصول
+    lessons:
+      - id: expected-behavior
+        title: پرداخت معتبر از دید چه کسی؟
+        prerequisites: []
+        objectives:
+          - تفکیک Verification و Validation
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - vue-testing
+        exercise: برای «پرداخت بالاتر از سقف مجاز نیست» حکم مبلغ برابر سقف را بپرس. یک Spec کوتاه با سه مثال بنویس. با راهنمایی مدرس اولین تست را اجرا کن و با تغییر شرط، پیام شکست را بخوان.
+        completion: انتظار هر مثال روشن است و می‌توانی مقدار واقعی، مقدار مورد انتظار و دلیل شکست را توضیح بدهی.
+        project_checkpoint: اولین Spec مبلغ و شاهد شکست
+      - id: risk-map
+        title: انتخاب لایه بر اساس ریسک
+        prerequisites:
+          - expected-behavior
+        objectives:
+          - توجیه توزیع تست‌ها با توجه به اثر خرابی و هزینهٔ بازخورد
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - vue-testing
+        exercise: پنج خرابی محتمل را رتبه‌بندی کن. برای هرکدام از میان Unit، Component، Integration و E2E کم‌هزینه‌ترین سطحی را انتخاب کن که خرابی را آشکار می‌کند.
+        completion: پنج ریسک دارای اولویت و لایه‌اند و حذف یک تست تکراری توجیه شده است.
+        project_checkpoint: ماتریس ریسک و راهبرد تست
+  - id: unit
+    title: هفتهٔ 2 — Vitest و قدرت تشخیص خطا
+    lessons:
+      - id: amount-rules
+        title: مرز مبلغ و سقف مجاز
+        prerequisites:
+          - risk-map
+        objectives:
+          - طراحی تست پارامتری برای تابع مستقل از فریم‌ورک
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - vitest
+        exercise: تست مبلغ را کنار تابع یا در پوشهٔ تست قرار بده و دلیل انتخابت را بگو. با الگوی Arrange Act Assert برای صفر، سه نقطهٔ اطراف سقف و ورودی نامعتبر تست‌های نام‌دار بنویس.
+        completion: هر ردیف انتظار مستقل دارد و تغییر عمدی شرط مرزی دست‌کم یک تست را برای علت درست قرمز می‌کند.
+        project_checkpoint: جدول تصمیم مبلغ و نتیجهٔ تغییر شرط
+      - id: async-isolation
+        title: زمان و خطا در composable
+        prerequisites:
+          - amount-rules
+        objectives:
+          - مهار زمان و ارزیابی محدودیت پوشش کد
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - vitest
+          - vtu
+        exercise: برای موفقیت و رد Promise از یک factory با دادهٔ تازه در هر تست استفاده کن. تأخیر را با ساعت کنترل‌شده بسنج و توضیح بده کدام وابستگی را جایگزین کردی و چرا.
+        completion: تست‌ها منفرد و گروهی پایدارند، زمان و جایگزین‌ها بازنشانی می‌شوند و یک نقص قابل عبور از پوشش بالا نشان داده شده است.
+        project_checkpoint: تست واحد و گزارش جهش دستی
+  - id: components
+    title: هفتهٔ 3 — رفتار فرم Vue
+    lessons:
+      - id: payment-form
+        title: فرم درخواست از دید کاربر
+        prerequisites:
+          - async-isolation
+        objectives:
+          - سنجش تعامل و قرارداد عمومی کامپوننت
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - vtu
+          - testing-library
+        exercise: ورودی مبلغ و خطای اعتبارسنجی و ارسال را با برچسب قابل دسترس و props و رویداد خروجی بیازما.
+        completion: ارسال نامعتبر و معتبر قابل تفکیک‌اند، payload سنجیده می‌شود و تغییر نام state داخلی تست‌ها را نمی‌شکند.
+        project_checkpoint: تست رفتار فرم و قرارداد ارسال
+      - id: ui-states
+        title: وضعیت‌های واکنشی و دسترس‌پذیری
+        prerequisites:
+          - payment-form
+        objectives:
+          - پوشش تغییر حالت و جلوگیری از ثبت تکراری
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - vtu
+          - nuxt
+          - testing-library
+        exercise: با Promise کنترل‌شده گذار از انتظار به خطا و تلاش دوباره را بیازما. ارسال دوباره را با صفحه‌کلید بررسی کن.
+        completion: هنگام انتظار دو اقدام کاربر یک ارسال دارند و پس از خطا پیام قابل دسترس و امکان تلاش مجدد بررسی شده است.
+        project_checkpoint: جدول وضعیت‌های فرم
+  - id: integration
+    title: هفتهٔ 4 — یکپارچگی و قرارداد شبکه
+    lessons:
+      - id: network-flow
+        title: از فرم تا API و Store
+        prerequisites:
+          - ui-states
+        objectives:
+          - آزمودن جریان ماژول‌ها با جایگزینی مرز شبکه
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - msw
+          - nuxt
+          - openapi
+        exercise: با MSW فقط مرز شبکه را شبیه‌سازی کن. برای پاسخ موفق و ناسازگار، fixture بساز و رفتار فرم تا Store را بسنج. پس از هر تست handler و داده را بازنشانی کن.
+        completion: بدنهٔ درخواست و نتیجهٔ قابل مشاهده برای دو پاسخ بررسی می‌شوند و دادهٔ ناسازگار به موفقیت کاذب نمی‌انجامد.
+        project_checkpoint: قرارداد درخواست و پاسخ و تست یکپارچگی
+      - id: role-access
+        title: نشست منقضی و مجوز تأیید
+        prerequisites:
+          - network-flow
+        objectives:
+          - تفکیک احراز هویت از مجوز و تعیین حدود شواهد فرانت‌اند
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - msw
+          - nuxt
+        exercise: برای نقش‌های متفاوت و پاسخ‌های 401 و 403 اثر روی Router و Store و پیام کاربر را بسنج.
+        completion: وضعیت موفق و دو خطای دسترسی مستقل اجرا می‌شوند و ریسک تأییدنشدهٔ سرور در راهبرد تست ثبت شده است.
+        project_checkpoint: ماتریس نقش و پاسخ و رفتار رابط
+  - id: browser
+    title: هفتهٔ 5 — مسیر حیاتی در مرورگر
+    lessons:
+      - id: payment-journey
+        title: ثبت تا تأیید با دو کاربر
+        prerequisites:
+          - role-access
+        objectives:
+          - طراحی مسیر E2E با داده و نشست مستقل
+        depth: L3
+        minutes: 90
+        required: true
+        resources:
+          - playwright
+        exercise: در دو context مستقل یک درخواست با شناسهٔ یکتا ثبت و تأیید کن و نتیجه را با locator معنایی و assertion با انتظار خودکار بسنج.
+        completion: در هر یک از دو اجرای مستقل، درخواست همان اجرا تا وضعیت نهایی ردیابی می‌شود.
+        project_checkpoint: سناریوی اجرایی ثبت و تأیید
+      - id: flaky-diagnosis
+        title: تشخیص علت تست ناپایدار
+        prerequisites:
+          - payment-journey
+        objectives:
+          - تحلیل شواهد زمانی و اصلاح منشأ ناپایداری
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - trace
+          - playwright
+        exercise: با تغییر تأخیر شبکه و بررسی trace علت شکست را پیدا کن. انتظار شکننده را اصلاح کن و از هزینهٔ نگهداشت تست مرورگر در مقایسه با تست یکپارچگی بگو.
+        completion: شاهد شکست و علت آن ثبت شده و پنج اجرای پیاپی بدون مکث ثابت یا اتکا به retry موفق‌اند.
+        project_checkpoint: گزارش بازتولید و اصلاح ناپایداری
+  - id: test-first
+    title: هفتهٔ 6 — طراحی تغییر با BDD و TDD
+    lessons:
+      - id: acceptance-examples
+        title: آیا ثبت‌کننده می‌تواند درخواست خودش را تأیید کند؟
+        prerequisites:
+          - flaky-diagnosis
+        objectives:
+          - کشف ابهام قاعده با مثال‌های پذیرش و تفکیک نقش BDD و TDD
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - bdd
+          - tdd
+        exercise: تغییر سیاست تأیید را با سه مثال Given When Then و یک سؤال باز صورت‌بندی کن و یک مثال را به تست پذیرش تبدیل کن.
+        completion: مثال‌ها پیش‌شرط و نتیجهٔ قابل مشاهده دارند و تست پذیرش به دلیل رفتار مفقود شکست می‌خورد.
+        project_checkpoint: معیارهای پذیرش قاعدهٔ مالکیت درخواست
+      - id: red-green-refactor
+        title: تغییر سیاست تأیید در گام‌های کوچک
+        prerequisites:
+          - acceptance-examples
+        objectives:
+          - اجرای چرخهٔ TDD و سنجش هزینهٔ انتزاع
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - tdd
+          - vitest
+        exercise: قاعده را با چرخهٔ Red Green Refactor پیاده کن و اثر بیرون کشیدن منطق خالص از UI را بر خوانایی و وابستگی‌ها بسنج.
+        completion: شکست معتبر و کمینهٔ تغییر و اجرای سبز پس از بازآرایی مستندند و انتخاب میان سادگی و توسعه‌پذیری توجیه شده است.
+        project_checkpoint: شواهد سه مرحله و اجرای رگرسیون
+  - id: specification
+    title: هفتهٔ 7 — Spec قابل آزمون و سنجش مستقل
+    lessons:
+      - id: traceable-spec
+        title: از نیاز تا قرارداد و شواهد
+        prerequisites:
+          - red-green-refactor
+        objectives:
+          - نوشتن Spec نسخه‌دار و ردیابی دوطرفهٔ قواعد
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - bdd
+          - openapi
+        exercise: برای تغییر سقف و نقش، قواعد ثابت، پیش‌شرط و پس‌شرط، شکست‌ها و یک قید غیرعملکردی را پیش از کدنویسی مشخص کن و به تست و کد پیوند بده. تفاوت SDD با BDD و TDD را شرح بده.
+        completion: سه قاعده شناسه و معیار و شاهد دارند و یک تناقض یا خلأ با مثال متقابل آشکار و تعیین تکلیف شده است.
+        project_checkpoint: نسخهٔ اول Spec و جدول قاعده تا معیار و تست و کد
+      - id: independent-core
+        title: سنجش مستقل روی تغییر تازه
+        prerequisites:
+          - traceable-spec
+        objectives:
+          - اثبات توان اصلاح مستقل Spec و کشف رگرسیون
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - vitest
+          - bdd
+          - openapi
+        exercise: در ۶۰ دقیقه بدون کمک ایجنت یک تغییر تازه را از Spec تا تست و کد پیش ببر. در ۱۵ دقیقهٔ پایانی از انتخاب سطح تست و حذف یک تست تکراری دفاع کن.
+        completion: قبولی به ردیابی تغییر، کشف نقص تعبیه‌شده با تست مستقل، اجرای موفق رگرسیون پس از اصلاح و دفاع از هزینهٔ پوشش و ریسک باقی‌مانده وابسته است.
+        project_checkpoint: پروندهٔ سنجش مستقل هسته و شواهد چهار معیار
+  - id: agentic
+    title: هفتهٔ 8 — مهندسی کیفیت ایجنتیک و تصمیم انتشار
+    lessons:
+      - id: agent-review
+        title: بازبینی تغییر ایجنت با مرجع مستقل
+        prerequisites:
+          - independent-core
+        objectives:
+          - شناسایی تست ضعیف و انحراف از Spec در تغییر خودکار
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - spec-kit
+          - vitest
+        exercise: دامنهٔ مجاز تغییر را تعیین کن و پیش از دیدن خروجی ایجنت یک تست شاهد بنویس. سپس diff را برای تضعیف انتظار، mock بیش از حد و تغییر بدون مجوز Spec ارزیابی کن.
+        completion: یک نقص با شاهد مستقل بازتولید شده و برای هر تغییر معیار پذیرش و تصمیم مستدل ثبت شده است.
+        project_checkpoint: گزارش بازبینی انسانی و آزمون مستقل تغییر ایجنت
+      - id: release-decision
+        title: کنترل‌های CI و دفاع از تصمیم انتشار
+        prerequisites:
+          - agent-review
+        objectives:
+          - انتخاب کنترل‌های خودکار و انسانی متناسب با ریسک و هزینه
+        depth: L4
+        minutes: 90
+        required: true
+        resources:
+          - ci
+          - playwright
+          - vitest
+        exercise: typecheck و lint و تست‌های سریع و E2E حیاتی را در CI یا اجرای محلی معادل مرتب کن، تغییر معیوب را بسنج و در مصاحبه از تصمیم انتشار دفاع کن.
+        completion: تغییر معیوب در کنترل مشخص متوقف می‌شود، نسخهٔ اصلاحی نتیجهٔ قابل بازتولید دارد و بودجهٔ زمانی و مسئول بازبینی و ریسک باقیمانده در Definition of Done ثبت شده‌اند.
+        project_checkpoint: بستهٔ نهایی Spec، ماتریس ردیابی، تست‌ها، شواهد اجرا و تصمیم انتشار
+resources:
+  - id: vue-testing
+    title: vuejs.org — guide — scaling-up — testing.html
+    url: https://vuejs.org/guide/scaling-up/testing.html
+  - id: vitest
+    title: vitest.dev — guide
+    url: https://vitest.dev/guide/
+  - id: vtu
+    title: test-utils.vuejs.org — guide
+    url: https://test-utils.vuejs.org/guide/
+  - id: testing-library
+    title: testing-library.com — docs — queries — about
+    url: https://testing-library.com/docs/queries/about/
+  - id: nuxt
+    title: nuxt.com — docs — getting-started — testing
+    url: https://nuxt.com/docs/getting-started/testing
+  - id: msw
+    title: mswjs.io
+    url: https://mswjs.io/
+  - id: playwright
+    title: playwright.dev — docs — writing-tests
+    url: https://playwright.dev/docs/writing-tests
+  - id: trace
+    title: playwright.dev — docs — trace-viewer
+    url: https://playwright.dev/docs/trace-viewer
+  - id: bdd
+    title: cucumber.io — docs — gherkin — reference
+    url: https://cucumber.io/docs/gherkin/reference/
+  - id: tdd
+    title: martinfowler.com — bliki — TestDrivenDevelopment.html
+    url: https://martinfowler.com/bliki/TestDrivenDevelopment.html
+  - id: openapi
+    title: spec.openapis.org — oas — latest.html
+    url: https://spec.openapis.org/oas/latest.html
+  - id: spec-kit
+    title: github.com — github — spec-kit
+    url: https://github.com/github/spec-kit
+  - id: ci
+    title: playwright.dev — docs — ci
+    url: https://playwright.dev/docs/ci

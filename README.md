@@ -9,7 +9,7 @@
 ## دوره‌ها
 
 <!-- catalog:start -->
-هنوز دوره‌ای ثبت نشده است.
+- [Software Quality Engineering](courses/software-quality-engineering/README.md)
 <!-- catalog:end -->
 
 ## پیشرفت
@@ -17,4 +17,5 @@
 <!-- progress:start -->
 | دوره | پیشرفت | تسلط |
 |---|---|---|
+| [Software Quality Engineering](courses/software-quality-engineering/README.md) | 0/16 (0٪) | ارزیابی‌نشده 16، آشنا 0، با کمک 0، مستقل 0، مسلط 0، تسلط پایدار 0 |
 <!-- progress:end -->

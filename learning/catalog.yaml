@@ -1,2 +1,16 @@
 schema_version: 1
-courses: []
+courses:
+  - id: software-quality-engineering
+    title: Software Quality Engineering
+    category: software-engineering
+    tags:
+      - testing
+      - spec-driven
+      - vue
+      - nuxt
+      - agentic
+      - frontend
+    type: hybrid
+    status: active
+    priority: 97
+    language: fa

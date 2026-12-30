@@ -1,0 +1,34 @@
+schema_version: 1
+id: software-quality-engineering
+title: Software Quality Engineering
+category: software-engineering
+tags:
+  - testing
+  - spec-driven
+  - vue
+  - nuxt
+  - agentic
+  - frontend
+type: hybrid
+status: active
+priority: 97
+goals:
+  - با تست‌های Unit، Component، Integration و E2E خرابی عمدی را بگیر و اثر بازآرایی را بسنج.
+  - با تست‌های قابل تکرار در سه سطح، خرابی عمدی را بگیر و بازآرایی را بررسی کن.
+  - یک تغییر نیازمندی را از قاعده و قرارداد تا کد و شاهد اجرایی ردیابی کن.
+  - با شواهد مستقل دربارهٔ ادغام تغییر ایجنت تصمیم بگیر.
+prerequisites: []
+related_courses: []
+teaching:
+  depth: L3
+  method: تدریس فارسی با اصطلاحات انگلیسی، مثال کوتاه، تلاش مستقل و بازبینی تغییرات پروژه
+assessment:
+  methods:
+    - اجرای عملی و مشاهدهٔ شکست هدفمند
+    - دفاع شفاهی در قالب مصاحبهٔ Senior
+    - آزمون مستقل تغییر نیازمندی
+    - بازبینی شواهد انتشار
+project:
+  mode: learner-driven
+  goal: ساخت تدریجی مجموعه تست، مشخصات نسخه‌دار و کنترل‌های انتشار داشبورد مالی با نقش درخواست‌کننده و تأییدکننده
+resource_strategy: hybrid
