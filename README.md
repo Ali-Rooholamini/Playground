@@ -10,6 +10,7 @@
 
 <!-- catalog:start -->
 - [Software Quality Engineering](courses/software-quality-engineering/README.md)
+- [TypeScript Engineering](courses/typescript-engineering/README.md)
 <!-- catalog:end -->
 
 ## پیشرفت
@@ -18,4 +19,5 @@
 | دوره | پیشرفت | تسلط |
 |---|---|---|
 | [Software Quality Engineering](courses/software-quality-engineering/README.md) | 0/16 (0٪) | ارزیابی‌نشده 16، آشنا 0، با کمک 0، مستقل 0، مسلط 0، تسلط پایدار 0 |
+| [TypeScript Engineering](courses/typescript-engineering/README.md) | 0/18 (0٪) | ارزیابی‌نشده 18، آشنا 0، با کمک 0، مستقل 0، مسلط 0، تسلط پایدار 0 |
 <!-- progress:end -->

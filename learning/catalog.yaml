@@ -14,3 +14,16 @@ courses:
     status: active
     priority: 97
     language: fa
+  - id: typescript-engineering
+    title: TypeScript Engineering
+    category: software-engineering
+    tags:
+      - typescript
+      - generics
+      - vue
+      - nuxt
+      - frontend
+    type: hybrid
+    status: active
+    priority: 100
+    language: fa

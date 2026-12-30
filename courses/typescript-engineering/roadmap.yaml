@@ -1,0 +1,310 @@
+schema_version: 1
+resources:
+  - id: ts
+    title: TypeScript Handbook
+    url: https://www.typescriptlang.org/docs/handbook/intro.html
+  - id: utils
+    title: TypeScript Utility Types
+    url: https://www.typescriptlang.org/docs/handbook/utility-types.html
+  - id: vue
+    title: Vue — TypeScript with Composition API
+    url: https://vuejs.org/guide/typescript/composition-api.html
+  - id: pinia
+    title: Pinia — State
+    url: https://pinia.vuejs.org/core-concepts/state.html
+  - id: nuxt
+    title: Nuxt — TypeScript
+    url: https://nuxt.com/docs/guide/concepts/typescript
+  - id: data
+    title: Nuxt — Data Fetching
+    url: https://nuxt.com/docs/getting-started/data-fetching
+  - id: generics
+    title: TypeScript — Generics
+    url: https://www.typescriptlang.org/docs/handbook/2/generics.html
+  - id: narrowing
+    title: TypeScript — Narrowing
+    url: https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+  - id: advanced
+    title: TypeScript — Conditional Types
+    url: https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
+modules:
+  - id: generic-contracts
+    title: ادامهٔ جنریک‌ها
+    lessons:
+      - id: generic-constraints
+        title: Generic Constraints و تمرین باز findById
+        prerequisites: []
+        objectives:
+          - تشخیص حداقل قید لازم و حفظ نوع دقیق عضو
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - generics
+          - narrowing
+        exercise: "پس از مرور کوتاه map و tuple، تمرین ناتمام findById را با T extends { id: number } برای سفارش و محصول انجام بده و حالت پیدا نشدن را بررسی کن."
+        completion: نوع اختصاصی هر مدل حفظ شود، ورودی فاقد شناسهٔ عددی رد شود و نبود نتیجه امن باشد.
+        project_checkpoint: null
+      - id: field-access
+        title: پیوند کلید و مقدار فرم
+        prerequisites:
+          - generic-constraints
+        objectives:
+          - توضیح وابستگی مقدار به کلید با keyof و T[K]
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - ts
+          - generics
+        exercise: برای دو فیلد ناهم‌نوع سفارش setter طراحی کن و خطای کلید ناموجود و مقدار ناسازگار را پیش‌بینی کن.
+        completion: دو فراخوانی درست پذیرفته و دو مورد اشتباه رد شوند و دلیل را توضیح بدهی.
+        project_checkpoint: null
+      - id: generic-defaults
+        title: استنباط و مقدار پیش‌فرض نوع
+        prerequisites:
+          - field-access
+        objectives:
+          - تشخیص نیاز به پارامتر نوع در interface
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - generics
+        exercise: صفحهٔ فهرست را برای دو مدل و دو شکل metadata طراحی کن.
+        completion: تفاوت تعیین صریح، استنباط و انتخاب پیش‌فرض را با سه مثال شرح بدهی.
+        project_checkpoint: قرارداد فهرست و جست‌وجو
+  - id: domain-contracts
+    title: قراردادهای دامنه و تغییر داده
+    lessons:
+      - id: patch
+        title: مرز ویرایش سفارش
+        prerequisites:
+          - generic-defaults
+        objectives:
+          - محدودسازی دادهٔ قابل ویرایش با utility types
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - utils
+        exercise: با Pick و Partial قرارداد PATCH را استخراج و رفتار شیء مستقیم و متغیر دارای فیلد اضافه را مقایسه کن.
+        completion: تفاوت بررسی فیلد اضافه با حذف واقعی داده روشن باشد و شناسه وارد درخواست نشود.
+        project_checkpoint: null
+      - id: status-registry
+        title: تنظیمات وضعیت با satisfies
+        prerequisites:
+          - patch
+        objectives:
+          - سنجش سازگاری و حفظ استنباط
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - ts
+          - utils
+        exercise: برای وضعیت سفارش جدول نمایش با Record بساز و رفتار annotation و as و satisfies را در برابر کلید حذف‌شده مقایسه کن. در Gym نوع را با typeof استخراج کن.
+        completion: یک خطا و یک تفاوت استنباط را با شواهد کامپایلر توضیح بدهی.
+        project_checkpoint: null
+      - id: request-state
+        title: مدل وضعیت درخواست
+        prerequisites:
+          - status-registry
+        objectives:
+          - مدل‌سازی با discriminated union و never
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - narrowing
+        exercise: انتظار و موفقیت و خطا را مدل کن و با افزودن یک حالت تازه مصرف‌کننده‌های ناقص را پیدا کن.
+        completion: حالت متناقض رد شود و بررسی جامع با افزودن حالت جدید خطا را نشان دهد.
+        project_checkpoint: جدول وضعیت و ویرایش
+  - id: runtime-api
+    title: مرز API و زمان اجرا
+    lessons:
+      - id: parse-order
+        title: اعتبارسنجی ورودی unknown
+        prerequisites:
+          - request-state
+        objectives:
+          - تفکیک تضمین ایستا و بررسی زمان اجرا
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - narrowing
+        exercise: برای تبدیل DTO به مدل سفارش یک type guard بنویس. نمونهٔ معتبر، null و شناسهٔ ناسازگار را بررسی کن و اثر any را نشان بده.
+        completion: هر دو ورودی نامعتبر پیش از ورود به دامنه رد شوند و نمونهٔ معتبر بدون assertion ناامن مصرف شود.
+        project_checkpoint: null
+      - id: async-results
+        title: موفقیت جزئی در داشبورد
+        prerequisites:
+          - parse-order
+        objectives:
+          - حفظ نتیجهٔ سالم در شکست جزئی
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - narrowing
+          - utils
+        exercise: واکشی سفارش و موجودی را با Promise.allSettled ترکیب کن و شکست یکی را بازسازی کن.
+        completion: دادهٔ سالم قابل نمایش و خطای شبکه از دادهٔ نامعتبر قابل تشخیص باشد.
+        project_checkpoint: null
+      - id: service-boundary
+        title: قرارداد سرویس و شواهد تست
+        prerequisites:
+          - async-results
+        objectives:
+          - بررسی مرز ماژول با دادهٔ آزمایشی نوع‌دار
+        depth: L4
+        minutes: 60
+        required: true
+        resources:
+          - generics
+          - ts
+        exercise: یک سرویس آزمایشی و یک پاسخ خراب طراحی کن و نام یک فیلد بیرونی را تغییر بده.
+        completion: یک شکست هنگام کامپایل و یکی هنگام اجرا ثبت شود و اثر تغییر روی مصرف‌کننده روشن باشد.
+        project_checkpoint: سرویس سفارش با شواهد اعتبارسنجی
+  - id: vue-contracts
+    title: قراردادهای Vue
+    lessons:
+      - id: props-emits
+        title: فرم Vue
+        prerequisites:
+          - service-boundary
+        objectives:
+          - اتصال props و emits به مدل ویرایش
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - vue
+        exercise: فرم ویرایش را با defineProps و defineEmits به والد وصل کن و payload نادرست بفرست.
+        completion: بررسی نوع خطای payload را تشخیص دهد و مسیر معتبر تا والد اجرا شود.
+        project_checkpoint: null
+      - id: reactive-inputs
+        title: ورودی واکنشی composable
+        prerequisites:
+          - props-emits
+        objectives:
+          - حفظ واکنش‌پذیری و نوع خروجی
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - vue
+        exercise: با MaybeRefOrGetter و toValue جست‌وجو را برای ورودی ثابت و getter واکنشی اجرا کن و شناسه را تغییر بده.
+        completion: تغییر شناسه نتیجه را به‌روز کند و نبود نتیجه ایمن مدیریت شود.
+        project_checkpoint: null
+      - id: dependency-contract
+        title: تزریق سرویس و مالکیت state
+        prerequisites:
+          - reactive-inputs
+        objectives:
+          - تعیین مرز state و مدیریت وابستگی غایب
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - vue
+          - pinia
+        exercise: سرویس را با InjectionKey و provide و inject به فرم برسان. نبود provider را بررسی کن و محل state مشترک را در Pinia تعیین کن.
+        completion: ناسازگاری سرویس در بررسی نوع کشف شود و رفتار provider غایب و دلیل انتخاب محل state روشن باشد.
+        project_checkpoint: فرم متصل به سرویس
+  - id: nuxt-contracts
+    title: مسیر داده در Nuxt
+    lessons:
+      - id: route-contract
+        title: مرز سرور و پارامتر مسیر
+        prerequisites:
+          - dependency-contract
+        objectives:
+          - تبدیل پارامتر به شناسهٔ معتبر
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - nuxt
+          - narrowing
+        exercise: مسیر سرور برای خواندن سفارش ایجاد کن و شناسهٔ نامعتبر و سفارش غایب را جدا بررسی کن.
+        completion: دو مسیر شکست و یک مسیر موفق شواهد مستقل داشته باشند و ورودی نامعتبر به سرویس نرسد.
+        project_checkpoint: null
+      - id: fetch-page
+        title: دادهٔ nullable و useFetch
+        prerequisites:
+          - route-contract
+        objectives:
+          - استنباط نوع داده و نمایش وضعیت صفحه
+        depth: L3
+        minutes: 60
+        required: true
+        resources:
+          - data
+          - narrowing
+        exercise: مسیر را از صفحه بخوان و نوع شاخه‌های اولیه، خطا و موفقیت را پیش‌بینی کن. نقش $fetch و useAsyncData را مقایسه کن.
+        completion: صفحه پیش از دریافت داده اجرا شود و اثر تغییر یک فیلد تا مصرف‌کننده ردیابی شود.
+        project_checkpoint: null
+      - id: ssr-state
+        title: هویت داده در SSR
+        prerequisites:
+          - fetch-page
+        objectives:
+          - تحلیل ارتباط شناسه و کلید داده با چرخهٔ صفحه
+        depth: L4
+        minutes: 60
+        required: true
+        resources:
+          - data
+        exercise: بارگذاری اولیه و پیمایش کلاینت میان دو سفارش را بررسی کن و علت نمایش دادهٔ قدیمی را دنبال کن.
+        completion: داده‌های دو سفارش مستقل نمایش داده شوند و یک ریسک زمان اجرا با شاهد رفتاری توضیح داده شود.
+        project_checkpoint: صفحهٔ جزئیات سفارش
+  - id: advanced-review
+    title: TypeScript پیشرفته و دفاع مهندسی
+    lessons:
+      - id: mapped-fields
+        title: قرارداد فیلد با mapped types
+        prerequisites:
+          - ssr-state
+        objectives:
+          - سنجش هزینهٔ تولید نوع از مدل موجود
+        depth: L4
+        minutes: 60
+        required: true
+        resources:
+          - ts
+          - utils
+        exercise: برای فیلدهای قابل ویرایش قرارداد اعتبارسنجی بساز و با template literal نام رویداد بساز. افزودن فیلد را با تعریف صریح مقایسه کن.
+        completion: ناسازگاری نوع فیلد کشف و انتخاب طراحی با شاهد تغییر کد توجیه شود.
+        project_checkpoint: null
+      - id: conditional-results
+        title: خواندن conditional types و infer
+        prerequisites:
+          - mapped-fields
+        objectives:
+          - ردیابی نوع خروجی سرویس و شناسایی پیچیدگی اضافی
+        depth: L4
+        minutes: 60
+        required: true
+        resources:
+          - advanced
+          - utils
+        exercise: نوع نتیجهٔ دو سرویس را از امضا استخراج و infer را با Awaited و ReturnType مقایسه کن.
+        completion: خروجی برای نوع ساده و union درست پیش‌بینی شود و از انتخاب خواناتر دفاع کنی.
+        project_checkpoint: null
+      - id: independent-review
+        title: مصاحبه و بازبینی مستقل تغییر ایجنت
+        prerequisites:
+          - conditional-results
+        objectives:
+          - کشف نقص قرارداد و دفاع از اصلاح کم‌هزینه
+        depth: L4
+        minutes: 60
+        required: true
+        resources:
+          - narrowing
+          - advanced
+        exercise: در تغییر تازهٔ ایجنت روی سفارش، یک assertion مشکوک را با ورودی نقض بررسی و اصلاح خود را بدون راه‌حل آماده ارائه کن.
+        completion: نقص بازتولید شود، اصلاح از بررسی نوع و نمونه‌های زمان اجرا عبور کند و ریسک باقی‌مانده در مصاحبه توضیح داده شود.
+        project_checkpoint: گزارش بازبینی مستقل و اصلاح نهایی

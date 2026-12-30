@@ -1,0 +1,32 @@
+schema_version: 1
+id: typescript-engineering
+title: TypeScript Engineering
+category: software-engineering
+tags:
+  - typescript
+  - generics
+  - vue
+  - nuxt
+  - frontend
+type: hybrid
+status: active
+priority: 100
+goals:
+  - برای یک ورودی تازه نوع خروجی را پیش‌بینی کن و خطای کامپایلر را بدون assertion بی‌دلیل برطرف کن.
+  - از دادهٔ ناشناخته تا نمایش در Vue و Nuxt یک قرارداد قابل اعتبارسنجی بساز.
+  - در مصاحبه با یک مثال نقض، ضعف کد ایجنت را آشکار و از راه‌حل ساده‌تر دفاع کن.
+prerequisites: []
+related_courses:
+  - software-quality-engineering
+teaching:
+  depth: L3
+  method: توضیح فارسی، اصطلاحات و کد انگلیسی، مثال کوتاه و بازبینی حمایتی با تفکیک حل مستقل از حل با کمک
+assessment:
+  methods:
+    - تلاش مستقل روی ورودی تازه
+    - بازبینی کد و تشریح خطای کامپایلر
+    - دفاع مصاحبه‌ای در پایان هر بخش
+project:
+  mode: learner-driven
+  goal: توسعهٔ تدریجی داشبورد سفارش‌ها از جست‌وجوی رکورد تا فرم و مدیریت وضعیت و دادهٔ سرور
+resource_strategy: hybrid
